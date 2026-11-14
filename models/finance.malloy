@@ -20,7 +20,7 @@ source: finance_order(reporting_currency::string is "USD") is
   measure:
   // --- P&L in finance vocabulary (reuses the base measures, shared concepts) --
   #(kp) concept = "kp:TotalSales"
-  #" Sum of line revenue across all order lines in scope
+  #" Revenue after line discounts, summed over order lines in scope, in the reporting currency (USD by default). Excludes tax; no returns in the data
   net_revenue is total_sales
   #(kp) concept = "kp:TotalCost"
   #" Sum of line cost across all order lines in scope

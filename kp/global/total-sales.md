@@ -2,17 +2,18 @@
 uri: kp:TotalSales
 type: measure
 title: "Total Sales"
-description: "Sum of line revenue across all order lines in scope."
+description: "Revenue after line discounts, summed over order lines in scope, in the reporting currency (USD by default). Excludes tax; no returns in the data."
 tags: [global]
 status: stable
-generated: { by: human:global, at: 2026-07-15T00:00:00Z }
-verified: { by: human:global, at: 2026-07-15T00:00:00Z }
-last_validated: 2026-07-28
+generated: { by: human:global, at: 2026-11-14T00:00:00Z }
+verified: { by: human:global, at: 2026-11-14T00:00:00Z }
+last_validated: 2026-11-14
 ---
 
 # Total Sales
 
-Sum of line revenue across all order lines in scope.
+Revenue after line discounts, summed over order lines in scope, in the reporting
+currency (USD by default). Excludes tax; no returns in the data.
 
 ## Implementations
 

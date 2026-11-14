@@ -31,7 +31,7 @@ source: product_performance(reporting_currency::string is "USD") is product exte
 
   measure:
   #(kp) concept = "kp:TotalSales"
-  #" Sum of line revenue across all order lines in scope
+  #" Revenue after line discounts, summed over order lines in scope, in the reporting currency (USD by default). Excludes tax; no returns in the data
   total_sales is lines.line_revenue.sum()
   #(kp) concept = "kp:Margin"
   #" Gross margin: total sales minus total cost

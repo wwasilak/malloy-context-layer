@@ -11,7 +11,7 @@
 | [Margin Percent](./margin-percent.md) `kp:MarginPercent` | measure | stable | Gross margin expressed as a ratio of total sales. |
 | [Order Count](./order-count.md) `kp:OrderCount` | measure | stable | Number of distinct orders in scope. |
 | [Total Cost](./total-cost.md) `kp:TotalCost` | measure | stable | Sum of line cost across all order lines in scope. |
-| [Total Sales](./total-sales.md) `kp:TotalSales` | measure | stable | Sum of line revenue across all order lines in scope. |
+| [Total Sales](./total-sales.md) `kp:TotalSales` | measure | stable | Revenue after line discounts, summed over order lines in scope, in the reporting currency (USD by default). Excludes tax; no returns in the data. |
 | [Customer Age](./customer-age.md) `kp:CustomerAge` | attribute | stable | Age of the customer in years. |
 | [Customer City](./customer-city.md) `kp:CustomerCity` | attribute | stable | City of residence of the customer. |
 | [Customer Country](./customer-country.md) `kp:CustomerCountry` | attribute | stable | Country of residence of the customer. |
