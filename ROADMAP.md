@@ -20,63 +20,37 @@ later work.
 
 ## Status — where we are
 
-**Branch `eval-12-tiering`, 2026-08-03.** Tree clean, all gates green at every
-commit. `main` itself carries the whole eval loop: Phase 2 and Phase 2b were
-merged as `838de26`.
+**`main` @ `0e95e68`, 2026-11-14.** Single branch, tree clean, gates green
+(`npm test`: 123 pass). Phases 1, 2, 2b, 2d are done; Phase 2c is done except
+its two trigger-gated items (SIMP-1's deletion, SIMP-6). Phase 3 is under way.
 
-| Commit | What |
-|---|---|
-| `352224d` | SIMP-3 (shared `malloy-lib.js`) + the first tracked unit tests |
-| `c185349` | SIMP-4 (tier-0 checks into `build.js`) |
-| `782b51d` | EVAL-12a / SIMP-1 (the tier-1 lane) |
-| `ead4173` | EVAL-12d (the correlation check) + EVAL-14 (transport failures are not verdicts) |
-| `f915fec` | EVAL-12c (the cache we already had, and the premise that said we didn't) |
-| `48e581f` | EVAL-12b (impact selection + concurrency), which closes EVAL-12 |
-| `3f5487c` | SIMP-5 (`--protocol` is a runner flag) + the test that was lying |
-| `35e16fd` | The selftest run that found a case testing nothing |
-| `506b32e` | The selftest audit over every case, which found a second one |
-| `1715961` | EVAL-5: the harvest sources are empty, and that is the finding |
-| `9a37911` | SIMP-2 (`evals/results.malloy`), which closes Phase 2c's opportunistic half |
+| Commit | Date | What |
+|---|---|---|
+| `f313db5` | 2026-09-28 | INT-7: concept links moved from `# concept` to our own `#(kp)` route |
+| `383707e` | 2026-09-28 | INT-1: the KP stamped into `models/*.malloy` in place (acceptance run pending) |
+| `84b65d2` | 2026-09-28 | Repo structure: `scripts/` folder; knowledge-catalog graph rendering (`kp_viz.html`) dropped |
+| `dc394a8` | 2026-09-28 | `ParquetFiles/` renamed to `data/` |
+| `dc43978` | 2026-09-28 | MIT license; Contoso sample-data attribution |
+| `0e95e68` | 2026-10-14 | Join fix in `models/base.malloy` |
 
-**EVAL-12 is closed.** All four levers plus the invariant have shipped.
+Earlier milestones (EVAL-5/18/19 and the OKF-6..10 review follow-ups, all
+merged 2026-08-07) are in the item index below and in LEARNINGS.md.
 
-**Phase 2c is closed except for its two trigger-gated items** — SIMP-1's
-deletion (waiting on more tier-1 cases) and SIMP-6 (waiting on case authoring
-becoming the bottleneck). SIMP-2, 3, 4 and 5 have all shipped.
+**Experiments dropped (2026-11-14).** Two local test branches were deleted
+unmerged: an INT-3b trial (`index.malloy` + local Malloyyo config) and a
+Publisher trial (`publisher.json`, a `sales_overview` dashboard, an HTML data
+app under `models/public/`). INT-3b starts fresh from `main`; INT-3a is
+deprioritised.
 
 ### Picked up next, in order
 
-1. **EVAL-18 DONE and CONFIRMED (2026-08-07)** — harness-wide fix: all 16 case
-   files moved `kp/agent/evals/*.md` → `evals/cases/*.md`, outside the `kp/`
-   tree the agent explores. Re-audit confirmed the 3 formerly-blocked cases now
-   discriminate (relocation alone sufficient, no hiding needed). Committed
-   `71f03e2` on `eval-5-harvest`. See EVAL-18's section.
-2. **`bike-name-match-contamination` RESOLVED (2026-08-07)** — it was a grading
-   fragility, not a product error (the agent's answer was always correct). Fixed
-   in three layers: revenue-robust gold, EVAL-19 (grader descends into nests),
-   and dropping the redundant `must_not_contain`. Discriminates across 4 live
-   runs (real pass ×2 / stripped fail ×2). EVAL-19 shipped and unit-tested. See
-   EVAL-18's bike-name entry and EVAL-19.
-3. **EVAL-5 CLOSED (2026-08-07)** — the initial-backlog harvest is done (9 cases,
-   8 discriminating + 1 exempt) and the three source logs are drained. The ~30
-   was a volume aspiration tied to question throughput, never a completion bar;
-   with no new questions arriving there is no material to harvest, so the task is
-   closed and re-opens implicitly via the standing pipeline rule below. Backlog
-   (deferred, not lost): a Home Appliances discount/margin case + control variant
-   were sketched but not authored — pick them up if that question recurs.
-4. **Post-merge review follow-ups DONE (2026-08-07, branch `okf-review-followups`)**
-   — OKF-6 (`6af67ef`, governance predicate now unit-tested), OKF-7 (`4a397c9`,
-   real YAML in `okf_to_excel.py`), OKF-8 (`a444458`, one shared slugify per
-   language + cross-language golden test) all shipped and green (115 tests).
-   OKF-9 was already closed (the warn guard exists). OKF-10 (`56be7c3`) also
-   done: fixed the recurring CRLF/LF churn at its root — Python writers now emit
-   LF (`newline='\n'`), the Excel round-trip is byte-identical to `kp/`, and
-   `kp_viz.html` no longer churns to CRLF on build. See Phase 2d's "Review
-   follow-ups". Branch not yet merged.
-
-**Then:** Phase 3 on the Malloyyo track (decided 2026-09-28) — INT-7 → INT-1 →
-`malloyyo test` → INT-3b with INT-6 → INT-2; INT-4 only if the `#(agent)` layer
-proves insufficient.
+1. **INT-1 acceptance** — run `malloyyo test` against the stamped models (it
+   sees only the model, no `kp/`) and record the result in INT-1's row.
+2. **INT-3b + INT-6** — add `models/index.malloy` (the only home for the
+   model-level `##(agent)` layer; until it exists the build warns), publish from
+   `main`, and migrate the currency parameter to a given.
+3. **INT-2** — CLAUDE.md → `kp-analysis/SKILL.md`.
+4. **INT-4** only if the `#(agent)` layer proves insufficient in step 1.
 
 **Continuously (the standing pipeline — outlives EVAL-5's closure):** every
 correction filed gets an eval case in the same PR. This is what re-opens
@@ -92,7 +66,7 @@ Phase 4.
 
 ### Gates, and how to run them
 
-`npm test` (89 cases, ~2s — one of them spawns the real CLI) → `npm run build`
+`npm test` (123 cases, ~4s — one of them spawns the real CLI) → `npm run build`
 (validation + tier-0 eval checks + write-back; must leave the tree clean) → `npm run eval:check`
 (standalone form of the same tier-0 checks).
 
@@ -115,7 +89,7 @@ over. `npm test` is now wired into the build gate ahead of `build.js`.
 
 ### What live runs cost
 
-**Spent so far: $36.94** — measured, not tallied:
+**Spent so far: $36.94** (as of 2026-08; no live eval runs recorded since) — measured, not tallied:
 
 ```
 npm run eval:report -- --view sweeps      # sums cost_usd over every recorded run
@@ -286,16 +260,16 @@ renderer → move it to our own route (INT-7).
 
 | Code | Item | Effort | Detail |
 |---|---|---|---|
-| INT-7 | `# concept` → `#(kp)` route | 0.5 day | Migrate `# concept = "kp:X"` (and `# is_about_role`) to `#(kp) concept="kp:X"`, off the renderer's empty route. `build.js`/`malloy-lib` read the `kp` route. One-time migration of `models/`; CLAUDE.md + BOOT-2 templates updated. Do first — INT-1 keys on it. |
+| INT-7 | `# concept` → `#(kp)` route — **DONE `f313db5`** | 0.5 day | Migrate `# concept = "kp:X"` (and `# is_about_role`) to `#(kp) concept="kp:X"`, off the renderer's empty route. `build.js`/`malloy-lib` read the `kp` route. One-time migration of `models/`; CLAUDE.md + BOOT-2 templates updated. Do first — INT-1 keys on it. |
 | INT-1 | KP stamper, in place — **DONE `383707e`** (acceptance run pending) | 1 day | `build.js` (via `kp-stamp.js`) stamps the KP **into `models/*.malloy` in place**. **Say each thing once, at the highest level where it is true.** **Model** `##(agent)` — ~3 sentences of global rules + `max_date`; **only in `index.malloy`** (verified: `##` does not survive `import`, and `index.malloy` is what Malloyyo publishes — until INT-3b adds it, the build warns). **Source** `#"` definition + `#(agent)` domain/steward/preferred source — **root sources only** (verified: `extend` inherits source annotations, so a same-concept child already carries them; 7 of 15 sources, 69 words). **Field** `#"` = the KP definition, verbatim; `#(agent)` only when field-specific (draft, membership rule, roles), and `Not governed: exploratory only` on every **measure** with no `#(kp)` link (found from the compiled model) — so a silent measure means governed, which is what the model rule says. **No `[kp]` marker — ownership by position:** every `#"`/`#(agent)` on a `#(kp)`-linked item (and the model layer of `index.malloy`) is generated; hand-written ones are allowed only elsewhere. **`#(doc)` (Publisher) behind a flag:** `STAMP_TARGETS=malloyyo,publisher`; default Malloyyo only. **Drift gate:** `npm run build:check` (read-only; fails on a stale or hand-edited stamp) runs as the git pre-commit hook (CI catches the same drift via `build` + its clean-tree check) (`.githooks/`, enabled by `npm install`). A KP definition change therefore shows up in the `.malloy` diff of the same PR. Result: 71 stamp lines (the `[kp]`-marked first draft had 226); a governed measure carries one `#"` line. **Limit:** without a marker, a hand edit and a stale stamp look the same — `build` overwrites both, `build:check` fails on both. **Acceptance still open:** `malloyyo test` (sees only the model, no `kp/`) — the CLI was not available; verified instead via Malloy's Annotations API on a scratch `index.malloy` (governed / draft / unlinked measure each read back as intended). Open check: whether Publisher also reads `#"`; if yes, drop the `#(doc)` emitter. Considered and rejected: a generated `dist/models/` copy — two copies, extra build step before serving, no direct GitHub-webhook publish from `main`. |
 | INT-3b | Malloyyo wiring | 1-2 days | `index.malloy` in `models/`; publish straight from `main` (`malloyyo publish` or GitHub webhook) — stamps are committed, so what's in git is what's served; `node build.js` as the pre-publish / CI gate; define views for canonical questions (restricted-mode surface enforces "no invented joins" structurally). Dashboards in `models/dashboards/**` (CLAUDE.md exception: import-only, no new measures). |
 | INT-6 | Currency param → given | 0.5 day | Migrate `order_line_in_context(reporting_currency::string)` to `given: REPORTING_CURRENCY :: string is "USD"` — session-scoped by nature ("one value everywhere", per the givens doc's own criterion), removes instantiation syntax from the agent's world, aligns with Malloyyo's direction, valid on any runtime. Rule: every analysis-facing given carries a default (satisfiability). Do together with INT-3b. |
 | INT-2 | CLAUDE.md → skill | 0.5 day | Reshape as `kp-analysis/SKILL.md` (also completes GOV-1). Now scoped to Claude Code / full-KP sessions; the condensed rules for MCP-only clients come from INT-1's `##(agent)`, generated from the same source so the two cannot drift. |
 | INT-4 | claude.ai full-routing mode | 0.5 day | **Fallback only**, if INT-1's `#(agent)` layer proves insufficient in `malloyyo test`: Project knowledge = `kp/index.md` + INT-2 skill; logs read-only there, or add GitHub MCP so log appends become commits. |
 | INT-5 | Two-sided receipts | doc only | Server query logs (Malloy that ran — Malloyyo's query log) + question-log (question, concepts, method) = full provenance. Document the pairing; no new code. |
-| INT-3a | Publisher wiring | 1-2 days | **Optional** (local dev / HTML data apps only). `publisher.json`; `location: ./models` (unchanged); map `allowed_roles` → `internal:`/`private:`/required filters (or GOV-3 givens) + build check (declared vs enforced). |
+| INT-3a | Publisher wiring | 1-2 days | **Deprioritised** (a local trial was dropped 2026-11-14; Malloyyo is the target). **Optional** (local dev / HTML data apps only). `publisher.json`; `location: ./models` (unchanged); map `allowed_roles` → `internal:`/`private:`/required filters (or GOV-3 givens) + build check (declared vs enforced). |
 
-**Order:** INT-7 → INT-1 → `malloyyo test` → INT-3b + INT-6 → INT-2 → (INT-4 only if needed).
+**Order:** ~~INT-7~~ → ~~INT-1~~ → `malloyyo test` → INT-3b + INT-6 → INT-2 → (INT-4 only if needed).
 
 ---
 
@@ -318,9 +292,9 @@ renderer → move it to our own route (INT-7).
 
 | Code | Item | Trigger |
 |---|---|---|
-| HIER-1 | New structure in knowledge plane to handle hierarchies + aggregation logic for some measures.
+| HIER-1 | New structure in knowledge plane to handle hierarchies + aggregation logic for some measures | a domain with a semi-additive measure, or a hierarchy with contested level names / multiple ladders over the same leaves (not Contoso) |
 | OPT-1 | Adversarial review step — a reviewer sub-agent challenges final answers (Anthropic: +6% accuracy, +32% tokens, +72% latency) | evals plateau below target |
-| OPT-2 | Standalone visualizer — self-contained `make_viz`, no knowledge-catalog clone; can style declared vs derived edges, statuses | graph becomes a regular business-review artifact |
+| OPT-2 | Standalone visualizer — self-contained `make_viz`, no knowledge-catalog clone; can style declared vs derived edges, statuses. (The knowledge-catalog rendering was removed in `84b65d2`; this would start from scratch.) | graph becomes a regular business-review artifact |
 | OPT-3 | Hierarchical bundle walk replaces read-whole routing table | routing table outgrows a single read (~hundreds of concepts) |
 | OPT-4 | Coverage-warning tuning — flag only derived fields, not raw columns | already identified; fold into next `build.js` touch |
 | OPT-6 | Excel authoring surface — REVIVED (v10) | Real steward pushback on editing markdown. `excel_to_okf.py` (archived, v5/v6) still works and preserves write-backs. **Hard rule if revived:** Excel becomes the SOLE write path for the frontmatter fields it owns — no mixed hand-editing, or the two paths silently fight. (0.5 day) |

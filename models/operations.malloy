@@ -54,7 +54,7 @@ source: store_portfolio(reporting_currency::string is "USD") is store extend {
   #" Number of stores in scope that are not closed
   active_store_count is count() { where: Status != 'Closed' }
   #(kp) concept = "kp:TotalSales"
-  #" Sum of line revenue across all order lines in scope
+  #" Revenue after line discounts, summed over order lines in scope, in the reporting currency (USD by default). Excludes tax; no returns in the data
   total_sales is fulfilled_orders.total_sales
   #(kp) concept = "kp:SalesPerSquareMeter"
   #" Total sales divided by total store selling area, a retail productivity measure

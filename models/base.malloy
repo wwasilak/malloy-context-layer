@@ -228,7 +228,7 @@ source: sales_order(reporting_currency::string is "USD") is order extend {
   #" Number of distinct orders in scope
   order_count is count()
   #(kp) concept = "kp:TotalSales"
-  #" Sum of line revenue across all order lines in scope
+  #" Revenue after line discounts, summed over order lines in scope, in the reporting currency (USD by default). Excludes tax; no returns in the data
   total_sales is lines.line_revenue.sum()
   #(kp) concept = "kp:TotalCost"
   #" Sum of line cost across all order lines in scope
