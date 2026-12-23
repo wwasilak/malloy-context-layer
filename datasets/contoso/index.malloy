@@ -1,0 +1,34 @@
+##! experimental.access_modifiers experimental.parameters
+##(agent) A measure is governed unless its instructions say Not governed or Draft: use governed measures as-is, never recompute one from raw columns, and reach a different grain through joins. Not-governed and Draft measures, and any quantity with no governed measure, are exploratory only: say so. Anchor relative time windows to the data's max_date (2024-04-20), not today.
+##" Contoso retail sales, 2015-01-01 to 2024-04-20: orders, order lines, customers, products, stores and currency rates, with governed sales, margin, delivery and store measures.
+## dataset { title="Contoso" }
+// =============================================================================
+// datasets/contoso/index.malloy — what the `contoso` dataset publishes.
+//
+//   The model lives in models/ (built and stamped by `npm run build`); this
+//   file only exports the consumer-facing sources: the ones the KP routing
+//   table binds to. Raw table sources (customer, order, order_line) stay
+//   private — their in-context versions carry the same fields with the
+//   governed joins.
+// =============================================================================
+import "../../models/base.malloy"
+import "../../models/finance.malloy"
+import "../../models/merchandising.malloy"
+import "../../models/operations.malloy"
+import "../../models/sales.malloy"
+
+export {
+  calendar_date,
+  currency_exchange_rate,
+  customer_order_in_context,
+  order_line_in_context,
+  product,
+  sales_order,
+  store,
+  finance_order,
+  product_line,
+  product_performance,
+  operations_order,
+  store_portfolio,
+  sales_performance
+}

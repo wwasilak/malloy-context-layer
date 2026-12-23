@@ -25,6 +25,7 @@ const evalMal = require('../evals/lib/malloy');
 const KP_DIR     = process.env.KP_DIR     || 'kp';
 const MODELS_DIR = mal.MODELS_DIR;
 const WORKDIR    = process.env.WORKDIR    || process.cwd();
+const DATASETS_DIR = process.env.DATASETS_DIR || 'datasets';
 // --check: validate only, write nothing (KP stamps, write-back). This is
 // the pre-commit hook (.githooks/pre-commit) — it must never dirty the tree.
 const CHECK      = process.argv.includes('--check');
@@ -209,11 +210,21 @@ async function compileModel(filePath) {
   {
     const check = CHECK;
     const targets = stampTargets(process.env.STAMP_TARGETS);
-    const files = mal.listModelFiles(MODELS_DIR);
+    // models/ gets the source + field stamps. Each dataset's index.malloy
+    // (datasets/<name>/index.malloy, what Malloyyo publishes) gets ONLY the
+    // model-level ##(agent) rules: `##` does not survive import, so they must
+    // be written in the file that publishes. Its ##" and export list stay hand-owned.
+    const datasetIndexes = fs.existsSync(DATASETS_DIR)
+      ? fs.readdirSync(DATASETS_DIR, { withFileTypes: true })
+          .filter(d => d.isDirectory())
+          .map(d => path.join(DATASETS_DIR, d.name, 'index.malloy'))
+          .filter(f => fs.existsSync(f))
+      : [];
+    const files = [...mal.listModelFiles(MODELS_DIR), ...datasetIndexes];
     const texts = files.map(f => fs.readFileSync(f, 'utf8'));
     const graph = sourceGraph(texts);
     const hasIndex = files.some(f => path.basename(f) === 'index.malloy');
-    if (!hasIndex) console.warn(`  WARN no ${MODELS_DIR}/index.malloy — model-level ##(agent) rules not stamped (INT-3b adds it)`);
+    if (!hasIndex) console.warn(`  WARN no ${DATASETS_DIR}/<name>/index.malloy — model-level ##(agent) rules not stamped`);
     const drift = [];
     for (const [i, f] of files.entries()) {
       const stamped = stampText(texts[i], { canon, graph, targets,
