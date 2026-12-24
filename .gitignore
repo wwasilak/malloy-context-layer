@@ -28,3 +28,6 @@ publisher.db.wal
 *.db.wal
 
 scratch/
+
+.claude/skills/malloyyo-*/
+.devcontainer/
