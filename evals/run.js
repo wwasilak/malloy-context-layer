@@ -187,6 +187,10 @@ process.on('uncaughtException', (e) => { restoreNow(); console.error('FATAL:', e
   // worked answers.
   if (args.protocol) {
     const restoreClaudeMd = protocol.swapIn(args.protocol);
+    // Register the CLAUDE.md restore BEFORE hiding the docs: hideOperationalDocs
+    // throws on a dirty log (gap-log.md after an analysis session), and without
+    // this the crash path left the scratch protocol in CLAUDE.md.
+    restoreProtocol = restoreClaudeMd;
     const restoreDocs = protocol.hideOperationalDocs();
     restoreProtocol = () => { restoreDocs(); restoreClaudeMd(); };
   }

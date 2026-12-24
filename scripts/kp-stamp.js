@@ -7,8 +7,11 @@
 //   `#(kp) concept` link it came from.
 //
 //   Say each thing ONCE, at the highest level where it is true:
-//     model  `##(agent)` — the global rules. Only in index.malloy: `##` does not
-//                          survive `import`, and index.malloy is what publishes.
+//     model  `##(agent)` — the global rules. Only in a dataset's index.malloy
+//                          (datasets/<name>/index.malloy): `##` does not survive
+//                          `import`, and index.malloy is what publishes. That
+//                          block is the ONLY thing stamped there: its `##"`
+//                          description and `export` list stay hand-owned.
 //     source `#"` + `#(agent)` — the entity's definition, domain, steward. Only
 //                          on ROOT sources: `extend` inherits source annotations,
 //                          so a source extending one with the same concept
@@ -29,7 +32,9 @@
 
 // Emitted prefixes. `#(doc)` is Publisher's route, emitted only on request.
 const OWNED = /^[ \t]*#(?:"|\(agent\)|\(doc\))(?:[ \t]|$)/;
-const OWNED_MODEL = /^##(?:"|\(agent\)|\(doc\))(?:[ \t]|$)/;
+// Model layer: only the rules are generated. `##"` is the dataset's own
+// description (hand-written, what list_sources shows) and is never touched.
+const OWNED_MODEL = /^##(?:\(agent\)|\(doc\))(?:[ \t]|$)/;
 const CONCEPT = /^([ \t]*)#\(kp\)[ \t]+concept[ \t]*=[ \t]*"([^"]+)"/;
 const ANNOTATION = /^[ \t]*#(?!#)/;
 const SOURCE_HEAD = /^\s*source:\s*(\w+)\s*(?:\([^)]*\))?\s*is\s+(\w+)/;
@@ -129,7 +134,7 @@ function stampText(text, { canon, graph = {}, isIndex = false, maxDate = null, t
 
   // 1. strip every owned line: all #"/#(agent)/#(doc) in a #(kp)-linked block,
   //    #(agent)/#(doc) above an unlinked measure, and (index.malloy only) every
-  //    model-level ##"/##(agent)/##(doc).
+  //    model-level ##(agent)/##(doc). A model-level ##" is hand-written: kept.
   const drop = new Set();
   raw.forEach((line, i) => {
     if (isIndex && OWNED_MODEL.test(line)) drop.add(i);

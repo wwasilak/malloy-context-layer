@@ -1437,6 +1437,24 @@ test('okf_slug.py mints byte-identical slugs to okf-slug.js (cross-language, OKF
     assert.strictEqual(stampText(out.join('\n'), { ...opts(), isIndex: true, maxDate: '2024-04-20' }), out.join('\n'));
   });
 
+  test('stampText: index.malloy keeps its hand-written ##" and export list; only ##(agent) is owned', () => {
+    const index = [
+      '##! experimental.parameters',
+      '##" Contoso retail sales, hand-written description.',
+      '##(agent) stale hand-edited rules',
+      'import "../../models/base.malloy"',
+      'export { sales_order }',
+    ].join('\n');
+    const o = { canon, isIndex: true, maxDate: '2024-04-20' };
+    const out = stampText(index, o);
+    const lines = out.split('\n');
+    assert.ok(lines.includes('##" Contoso retail sales, hand-written description.'));
+    assert.ok(!out.includes('stale hand-edited rules'));
+    assert.strictEqual((out.match(/^##\(agent\)/gm) || []).length, 1);
+    assert.ok(out.endsWith('import "../../models/base.malloy"\nexport { sales_order }'));
+    assert.strictEqual(stampText(out, o), out);
+  });
+
   test('stampText: an unlinked MEASURE gets one Not-governed note; its hand-written #" survives', () => {
     const at = base.split('\n').indexOf('  u is w.sum()');
     const o = { ...opts(), unlinkedMeasureLines: [at] };

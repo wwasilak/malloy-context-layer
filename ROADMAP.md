@@ -33,6 +33,17 @@ its two trigger-gated items (SIMP-1's deletion, SIMP-6). Phase 3 is under way.
 | `dc43978` | 2026-09-28 | MIT license; Contoso sample-data attribution |
 | `0e95e68` | 2026-10-14 | Join fix in `models/base.malloy` |
 
+**Branch `int-1-acceptance` (2026-12-23, not yet merged).** The INT-1
+acceptance run, done through `malloyyo test` (the `malloy-local` MCP server
+pointed at `datasets/contoso`). Result: **partial pass** (see the INT-1 row). Also on
+the branch: the `malloyyo` dataset layout (`datasets/contoso/index.malloy`,
+which imports `models/*.malloy` and exports the 13 consumer-facing sources),
+the build's model layer redirected there, a CLAUDE.md tightening, and a fix
+to `evals/run.js` (a `--protocol` run that crashed on a dirty
+`kp/agent/gap-log.md` left the scratch protocol in CLAUDE.md, because the restore was
+registered only after `hideOperationalDocs()`). `npm test`: 124, 123 pass, 1
+skipped (the protocol-swap wiring test skips while a log has uncommitted lines).
+
 Earlier milestones (EVAL-5/18/19 and the OKF-6..10 review follow-ups, all
 merged 2026-08-07) are in the item index below and in LEARNINGS.md.
 
@@ -44,13 +55,20 @@ deprioritised.
 
 ### Picked up next, in order
 
-1. **INT-1 acceptance** — run `malloyyo test` against the stamped models (it
-   sees only the model, no `kp/`) and record the result in INT-1's row.
-2. **INT-3b + INT-6** — add `models/index.malloy` (the only home for the
-   model-level `##(agent)` layer; until it exists the build warns), publish from
-   `main`, and migrate the currency parameter to a given.
-3. **INT-2** — CLAUDE.md → `kp-analysis/SKILL.md`.
-4. **INT-4** only if the `#(agent)` layer proves insufficient in step 1.
+1. ~~**INT-1 acceptance**~~ — run 2026-12-23 (branch `int-1-acceptance`),
+   result recorded in INT-1's row: source + field stamps reach the agent;
+   model-level `##(agent)` does not (Malloyyo has no model-level instructions
+   route).
+2. **Decide where the global rules go** (INT-1 follow-up): (a) append them
+   to every root source's `#(agent)` (recommended: `describe_source` is where
+   Malloyyo shows instructions), (b) fold them into the hand-owned `##"`
+   (read on every `list_sources`, lint warns past 500 chars), or (c) ask
+   Malloyyo upstream for a model-level instructions route.
+3. **INT-3b + INT-6** — `datasets/contoso/index.malloy` now exists (dataset
+   layout, not `models/index.malloy`); publish from `main`, and migrate the
+   currency parameter to a given.
+4. **INT-2** — CLAUDE.md → `kp-analysis/SKILL.md`.
+5. **INT-4** only if the `#(agent)` layer proves insufficient.
 
 **Continuously (the standing pipeline — outlives EVAL-5's closure):** every
 correction filed gets an eval case in the same PR. This is what re-opens
@@ -250,9 +268,12 @@ runtime-neutral.*
 **Annotation routes (verified 2026-09-28).** Malloy reserves punctuation routes
 and leaves bracketed routes to apps. `#"` is Malloy's own description route
 (markdown) — Malloyyo promotes it to `description`. `#(agent)` is Malloyyo's
-agent route — promoted to `instructions`, at model, source and field level;
-model/source-level notes ride `list_sources` (the first call every client
-makes), field-level ones ride `describe_source`. `#(doc)` is Publisher's app
+agent route — promoted to `instructions` at source and field level, both
+shown by `describe_source`; only `#"` descriptions (model `##"`, source `#"`)
+ride `list_sources`. **Corrected 2026-12-23 by the INT-1 acceptance run:** this
+note originally claimed a model-level `##(agent)` route riding `list_sources`.
+Malloyyo has none (`yo_help develop/documenting-models` lists every route it
+reads), so a model-level `##(agent)` is silently dropped. `#(doc)` is Publisher's app
 route, read by `get_context`. Malloyyo declined a file-based guidance channel
 (malloyyo#91) as redundant with `#(agent)`, so annotations *are* the delivery
 path for the KP. Our `# concept` sits on the empty route, which belongs to the
@@ -261,7 +282,7 @@ renderer → move it to our own route (INT-7).
 | Code | Item | Effort | Detail |
 |---|---|---|---|
 | INT-7 | `# concept` → `#(kp)` route — **DONE `f313db5`** | 0.5 day | Migrate `# concept = "kp:X"` (and `# is_about_role`) to `#(kp) concept="kp:X"`, off the renderer's empty route. `build.js`/`malloy-lib` read the `kp` route. One-time migration of `models/`; CLAUDE.md + BOOT-2 templates updated. Do first — INT-1 keys on it. |
-| INT-1 | KP stamper, in place — **DONE `383707e`** (acceptance run pending) | 1 day | `build.js` (via `kp-stamp.js`) stamps the KP **into `models/*.malloy` in place**. **Say each thing once, at the highest level where it is true.** **Model** `##(agent)` — ~3 sentences of global rules + `max_date`; **only in `index.malloy`** (verified: `##` does not survive `import`, and `index.malloy` is what Malloyyo publishes — until INT-3b adds it, the build warns). **Source** `#"` definition + `#(agent)` domain/steward/preferred source — **root sources only** (verified: `extend` inherits source annotations, so a same-concept child already carries them; 7 of 15 sources, 69 words). **Field** `#"` = the KP definition, verbatim; `#(agent)` only when field-specific (draft, membership rule, roles), and `Not governed: exploratory only` on every **measure** with no `#(kp)` link (found from the compiled model) — so a silent measure means governed, which is what the model rule says. **No `[kp]` marker — ownership by position:** every `#"`/`#(agent)` on a `#(kp)`-linked item (and the model layer of `index.malloy`) is generated; hand-written ones are allowed only elsewhere. **`#(doc)` (Publisher) behind a flag:** `STAMP_TARGETS=malloyyo,publisher`; default Malloyyo only. **Drift gate:** `npm run build:check` (read-only; fails on a stale or hand-edited stamp) runs as the git pre-commit hook (CI catches the same drift via `build` + its clean-tree check) (`.githooks/`, enabled by `npm install`). A KP definition change therefore shows up in the `.malloy` diff of the same PR. Result: 71 stamp lines (the `[kp]`-marked first draft had 226); a governed measure carries one `#"` line. **Limit:** without a marker, a hand edit and a stale stamp look the same — `build` overwrites both, `build:check` fails on both. **Acceptance still open:** `malloyyo test` (sees only the model, no `kp/`) — the CLI was not available; verified instead via Malloy's Annotations API on a scratch `index.malloy` (governed / draft / unlinked measure each read back as intended). Open check: whether Publisher also reads `#"`; if yes, drop the `#(doc)` emitter. Considered and rejected: a generated `dist/models/` copy — two copies, extra build step before serving, no direct GitHub-webhook publish from `main`. |
+| INT-1 | KP stamper, in place — **DONE `383707e`**; **acceptance: partial pass (2026-12-23, branch `int-1-acceptance`)** | 1 day | **Acceptance result** (`malloyyo test` via the `malloy-local` MCP server, `-C datasets/contoso`, no `kp/`): ✔ source `#"` → description and `#(agent)` → instructions (domain, steward, preferred source); ✔ field `#"` → description on governed fields; ✔ governed queries compile and run (`sales_order` total_sales / margin_percent / order_count by year). ✘ **model-level `##(agent)` never reaches the agent**: Malloyyo surfaces only `##"` at model level. The build now stamps the rules into `datasets/<name>/index.malloy` (only that block; its `##"` and `export` list are hand-owned, and `##"` is no longer treated as generated), but they stay invisible until the delivery decision ("Picked up next" #2). ⚠ `Not governed: exploratory only` **not exercisable**: the current models have no unlinked measure (the one unlinked field the build reports, `list_price_margin`, is a dimension), so this stamp is still only verified by unit test and the earlier scratch-file check. Side findings: instructions name `base.sales_order`, but consumers see `sales_order`; `kp:LineRevenue` ("Gross revenue") vs `kp:TotalSales` ("after line discounts") wording clash, gap-logged for the global steward. **Original design:** | `build.js` (via `kp-stamp.js`) stamps the KP **into `models/*.malloy` in place**. **Say each thing once, at the highest level where it is true.** **Model** `##(agent)` — ~3 sentences of global rules + `max_date`; **only in `index.malloy`** (verified: `##` does not survive `import`, and `index.malloy` is what Malloyyo publishes — until INT-3b adds it, the build warns). **Source** `#"` definition + `#(agent)` domain/steward/preferred source — **root sources only** (verified: `extend` inherits source annotations, so a same-concept child already carries them; 7 of 15 sources, 69 words). **Field** `#"` = the KP definition, verbatim; `#(agent)` only when field-specific (draft, membership rule, roles), and `Not governed: exploratory only` on every **measure** with no `#(kp)` link (found from the compiled model) — so a silent measure means governed, which is what the model rule says. **No `[kp]` marker — ownership by position:** every `#"`/`#(agent)` on a `#(kp)`-linked item (and the model layer of `index.malloy`) is generated; hand-written ones are allowed only elsewhere. **`#(doc)` (Publisher) behind a flag:** `STAMP_TARGETS=malloyyo,publisher`; default Malloyyo only. **Drift gate:** `npm run build:check` (read-only; fails on a stale or hand-edited stamp) runs as the git pre-commit hook (CI catches the same drift via `build` + its clean-tree check) (`.githooks/`, enabled by `npm install`). A KP definition change therefore shows up in the `.malloy` diff of the same PR. Result: 71 stamp lines (the `[kp]`-marked first draft had 226); a governed measure carries one `#"` line. **Limit:** without a marker, a hand edit and a stale stamp look the same — `build` overwrites both, `build:check` fails on both. **Acceptance still open:** `malloyyo test` (sees only the model, no `kp/`) — the CLI was not available; verified instead via Malloy's Annotations API on a scratch `index.malloy` (governed / draft / unlinked measure each read back as intended). Open check: whether Publisher also reads `#"`; if yes, drop the `#(doc)` emitter. Considered and rejected: a generated `dist/models/` copy — two copies, extra build step before serving, no direct GitHub-webhook publish from `main`. |
 | INT-3b | Malloyyo wiring | 1-2 days | `index.malloy` in `models/`; publish straight from `main` (`malloyyo publish` or GitHub webhook) — stamps are committed, so what's in git is what's served; `node build.js` as the pre-publish / CI gate; define views for canonical questions (restricted-mode surface enforces "no invented joins" structurally). Dashboards in `models/dashboards/**` (CLAUDE.md exception: import-only, no new measures). |
 | INT-6 | Currency param → given | 0.5 day | Migrate `order_line_in_context(reporting_currency::string)` to `given: REPORTING_CURRENCY :: string is "USD"` — session-scoped by nature ("one value everywhere", per the givens doc's own criterion), removes instantiation syntax from the agent's world, aligns with Malloyyo's direction, valid on any runtime. Rule: every analysis-facing given carries a default (satisfiability). Do together with INT-3b. |
 | INT-2 | CLAUDE.md → skill | 0.5 day | Reshape as `kp-analysis/SKILL.md` (also completes GOV-1). Now scoped to Claude Code / full-KP sessions; the condensed rules for MCP-only clients come from INT-1's `##(agent)`, generated from the same source so the two cannot drift. |
@@ -269,7 +290,7 @@ renderer → move it to our own route (INT-7).
 | INT-5 | Two-sided receipts | doc only | Server query logs (Malloy that ran — Malloyyo's query log) + question-log (question, concepts, method) = full provenance. Document the pairing; no new code. |
 | INT-3a | Publisher wiring | 1-2 days | **Deprioritised** (a local trial was dropped 2026-11-14; Malloyyo is the target). **Optional** (local dev / HTML data apps only). `publisher.json`; `location: ./models` (unchanged); map `allowed_roles` → `internal:`/`private:`/required filters (or GOV-3 givens) + build check (declared vs enforced). |
 
-**Order:** ~~INT-7~~ → ~~INT-1~~ → `malloyyo test` → INT-3b + INT-6 → INT-2 → (INT-4 only if needed).
+**Order:** ~~INT-7~~ → ~~INT-1~~ → ~~`malloyyo test`~~ (partial pass) → global-rules delivery decision → INT-3b + INT-6 → INT-2 → (INT-4 only if needed).
 
 ---
 
